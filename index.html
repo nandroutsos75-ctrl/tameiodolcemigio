@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1f1b16">
+<title>Ταμείο Εστίασης</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ταμείο">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6efe5;
+  --paper-2:#efe5d6;
+  --card:#fffdf9;
+  --ink:#241f1a;
+  --ink-soft:#6b6157;
+  --line:#e3d8c6;
+  --brand:#c9622b;
+  --brand-deep:#a64d1f;
+  --income:#2e7d50;
+  --income-bg:#e7f1ea;
+  --expense:#c0392b;
+  --expense-bg:#f7e6e3;
+  --gold:#caa45a;
+  --shadow:0 1px 2px rgba(60,40,20,.05), 0 8px 24px rgba(80,55,30,.07);
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Manrope',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(201,98,43,.07), transparent 55%),
+    radial-gradient(100% 70% at 0% 100%, rgba(202,164,90,.08), transparent 50%);
+}
+.mono{font-family:'Spline Sans Mono',monospace;font-feature-settings:"tnum"}
+.app{
+  position:relative;z-index:1;
+  max-width:520px;margin:0 auto;
+  min-height:100%;
+  padding:0 16px calc(96px + env(safe-area-inset-bottom)) 16px;
+}
+
+/* ---------- Header ---------- */
+.top{
+  padding:calc(env(safe-area-inset-top) + 18px) 2px 8px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:42px;height:42px;border-radius:13px;
+  background:linear-gradient(150deg,var(--brand),var(--brand-deep));
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 6px 16px rgba(166,77,31,.32);
+  font-size:22px;
+}
+.brand h1{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:-.01em;line-height:1}
+.brand small{display:block;color:var(--ink-soft);font-size:11.5px;font-weight:600;margin-top:3px;letter-spacing:.02em}
+.icon-btn{
+  width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);display:grid;place-items:center;
+  cursor:pointer;font-size:19px;box-shadow:var(--shadow);
+}
+
+/* ---------- Date strip ---------- */
+.datebar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:8px 10px;margin-top:14px;box-shadow:var(--shadow);
+}
+.datebar button{
+  width:38px;height:38px;border:none;border-radius:11px;background:var(--paper-2);
+  color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center;
+}
+.datebar .dt{text-align:center;cursor:pointer;flex:1}
+.datebar .dt .d{font-family:'Fraunces',serif;font-size:18px;font-weight:600}
+.datebar .dt .w{font-size:11.5px;color:var(--ink-soft);font-weight:600;text-transform:capitalize;margin-top:1px}
+.today-pill{font-size:11px;color:var(--brand-deep);font-weight:700;text-decoration:underline;background:none;border:none;cursor:pointer;width:auto;height:auto;display:block;margin:6px auto 0}
+
+/* ---------- Stat cards ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.stat.wide{grid-column:1/-1}
+.stat .lbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.stat .val{font-family:'Spline Sans Mono',monospace;font-size:26px;font-weight:700;margin-top:7px;letter-spacing:-.02em;font-feature-settings:"tnum"}
+.stat .sub{font-size:11.5px;color:var(--ink-soft);font-weight:600;margin-top:3px}
+.stat.tziros{background:linear-gradient(160deg,#fffdf9,#fbf3e7)}
+.stat.tziros .val{color:var(--brand-deep)}
+.stat.eksoda .val{color:var(--expense)}
+.stat.cash{background:linear-gradient(155deg,#1f1b16,#322a20);border:none}
+.stat.cash .lbl{color:#d8c7ab}
+.stat.cash .val{color:#fff;font-size:30px}
+.stat.cash .sub{color:#b3a48c}
+.stat.cash .coin{position:absolute;right:-12px;bottom:-14px;font-size:84px;opacity:.10;color:var(--gold)}
+
+/* ---------- Add buttons ---------- */
+.add-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.add{
+  border:none;border-radius:16px;padding:15px;cursor:pointer;
+  font-family:'Manrope';font-weight:800;font-size:15px;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:var(--shadow);
+}
+.add .pl{font-size:20px;line-height:1}
+.add.in{background:linear-gradient(150deg,#359a64,#2e7d50)}
+.add.out{background:linear-gradient(150deg,#d4513f,#b5301f)}
+.add:active{transform:scale(.97)}
+
+/* ---------- Section + list ---------- */
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 11px}
+.sec-h h2{font-family:'Fraunces',serif;font-size:18px;font-weight:600}
+.sec-h .cnt{font-size:12px;color:var(--ink-soft);font-weight:700;background:var(--paper-2);padding:3px 9px;border-radius:20px}
+
+.list{display:flex;flex-direction:column;gap:9px}
+.entry{
+  background:var(--card);border:1px solid var(--line);border-radius:15px;
+  padding:13px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+  cursor:pointer;
+}
+.entry .dot{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.entry.in .dot{background:var(--income-bg)}
+.entry.out .dot{background:var(--expense-bg)}
+.entry .mid{flex:1;min-width:0}
+.entry .cat{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .meta{font-size:12px;color:var(--ink-soft);font-weight:600;margin-top:2px;display:flex;gap:7px;align-items:center}
+.entry .meta .pm{background:var(--paper-2);padding:1px 7px;border-radius:8px;font-size:10.5px}
+.entry .amt{font-family:'Spline Sans Mono',monospace;font-weight:700;font-size:16px;white-space:nowrap}
+.entry.in .amt{color:var(--income)}
+.entry.out .amt{color:var(--expense)}
+
+.empty{
+  text-align:center;color:var(--ink-soft);padding:40px 20px;
+  background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);
+}
+.empty .big{font-size:40px;opacity:.5}
+.empty p{margin-top:10px;font-weight:600;font-size:14px}
+
+/* ---------- Month report ---------- */
+.report-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:none}
+.rrow .nm{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.rrow .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:var(--paper-2)}
+.rrow .v{font-family:'Spline Sans Mono',monospace;font-weight:700;font-size:15px}
+.bar{height:7px;border-radius:6px;background:var(--paper-2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:6px}
+.catblock{padding:13px 16px;border-bottom:1px solid var(--line)}
+.catblock:last-child{border:none}
+.catblock .h{display:flex;justify-content:space-between;font-weight:700;font-size:13.5px}
+.catblock .h .vv{font-family:'Spline Sans Mono',monospace}
+
+.month-sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:6px}
+.month-sum .ms{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 10px;text-align:center;box-shadow:var(--shadow)}
+.month-sum .ms .l{font-size:10.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.month-sum .ms .n{font-family:'Spline Sans Mono',monospace;font-weight:700;font-size:16px;margin-top:5px}
+
+/* ---------- Bottom nav ---------- */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(246,239,229,.86);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+}
+.nav-inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.nav button{
+  background:none;border:none;cursor:pointer;padding:7px 4px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-soft);
+  font-family:'Manrope';font-weight:700;font-size:11px;
+}
+.nav button .ni{font-size:21px;line-height:1}
+.nav button.active{color:var(--brand-deep);background:var(--card);box-shadow:var(--shadow)}
+
+/* ---------- Modal / sheet ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(30,22,14,.42);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:51;
+  background:var(--paper);border-radius:26px 26px 0 0;
+  max-width:520px;margin:0 auto;
+  padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  max-height:92vh;overflow-y:auto;box-shadow:0 -10px 40px rgba(40,25,10,.25);
+}
+.sheet.show{transform:translateY(0)}
+.grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:6px auto 14px}
+.sheet h3{font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin-bottom:16px;text-align:center}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:7px;letter-spacing:.02em}
+.field input,.field select,.field textarea{
+  width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:13px;
+  padding:13px 14px;font-family:'Manrope';font-size:15px;font-weight:600;color:var(--ink);
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--brand)}
+.amount-in{position:relative}
+.amount-in input{font-family:'Spline Sans Mono',monospace;font-size:30px;font-weight:700;text-align:center;padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1.5px solid var(--line);background:var(--card);border-radius:11px;padding:9px 13px;
+  font-family:'Manrope';font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);
+}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg .chip{text-align:center}
+.seg .chip.on.pos{background:var(--income);border-color:var(--income)}
+.seg .chip.on.neg{background:var(--expense);border-color:var(--expense)}
+.btn-primary{
+  width:100%;border:none;border-radius:15px;padding:16px;margin-top:6px;
+  font-family:'Manrope';font-weight:800;font-size:16px;color:#fff;cursor:pointer;
+  background:linear-gradient(150deg,var(--brand),var(--brand-deep));
+  box-shadow:0 8px 20px rgba(166,77,31,.3);
+}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{width:100%;border:none;background:none;color:var(--expense);font-weight:700;font-size:14px;padding:13px;margin-top:6px;cursor:pointer}
+
+/* settings */
+.setrow{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.setrow h4{font-size:14.5px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.setrow p{font-size:12.5px;color:var(--ink-soft);font-weight:600;line-height:1.5;margin-bottom:11px}
+.setrow .acts{display:flex;gap:9px;flex-wrap:wrap}
+.sbtn{flex:1;min-width:120px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:11px;font-family:'Manrope';font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+.sbtn.warn{color:var(--expense);border-color:#eccac3}
+.foot{text-align:center;color:var(--ink-soft);font-size:11.5px;font-weight:600;padding:24px 0 10px;line-height:1.6}
+
+.view{display:none;animation:fade .25s}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.toast{
+  position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:11px 18px;border-radius:13px;font-weight:700;
+  font-size:13.5px;z-index:80;opacity:0;transition:.25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">🍽️</div>
+      <div>
+        <h1>Ταμείο</h1>
+        <small id="storeName">Κατάστημα Εστίασης</small>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="go('settings')" aria-label="Ρυθμίσεις">⚙️</button>
+  </div>
+
+  <!-- ============ DAY VIEW ============ -->
+  <div id="view-day" class="view active">
+    <div class="datebar">
+      <button onclick="shiftDate(-1)" aria-label="Προηγούμενη">‹</button>
+      <div class="dt" onclick="openDatePicker()">
+        <div class="d" id="dateMain">—</div>
+        <div class="w" id="dateWeekday">—</div>
+      </div>
+      <button onclick="shiftDate(1)" aria-label="Επόμενη">›</button>
+    </div>
+    <button class="today-pill" id="todayPill" onclick="goToday()" style="display:none">↩ Επιστροφή στο σήμερα</button>
+
+    <div class="stats">
+      <div class="stat tziros">
+        <div class="lbl">📈 Τζίρος ημέρας</div>
+        <div class="val mono" id="dTziros">0,00 €</div>
+        <div class="sub" id="dTzirosSub">μετρητά + κάρτα</div>
+      </div>
+      <div class="stat eksoda">
+        <div class="lbl">📉 Έξοδα ημέρας</div>
+        <div class="val mono" id="dEksoda">0,00 €</div>
+        <div class="sub" id="dProfitSub">κέρδος ημέρας: —</div>
+      </div>
+      <div class="stat cash wide">
+        <div class="coin">💶</div>
+        <div class="lbl">💰 Ρευστό στο ταμείο</div>
+        <div class="val mono" id="dCash">0,00 €</div>
+        <div class="sub" id="dCashSub">μετρητά διαθέσιμα έως σήμερα</div>
+      </div>
+    </div>
+
+    <div class="add-row">
+      <button class="add in" onclick="openEntry('income')"><span class="pl">＋</span> Έσοδο</button>
+      <button class="add out" onclick="openEntry('expense')"><span class="pl">－</span> Έξοδο</button>
+    </div>
+
+    <div class="sec-h">
+      <h2>Κινήσεις ημέρας</h2>
+      <span class="cnt" id="dayCount">0</span>
+    </div>
+    <div class="list" id="dayList"></div>
+  </div>
+
+  <!-- ============ MONTH VIEW ============ -->
+  <div id="view-month" class="view">
+    <div class="datebar">
+      <button onclick="shiftMonth(-1)" aria-label="Προηγούμενος">‹</button>
+      <div class="dt"><div class="d" id="monthMain">—</div><div class="w">σύνοψη μήνα</div></div>
+      <button onclick="shiftMonth(1)" aria-label="Επόμενος">›</button>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat tziros"><div class="lbl">📈 Τζίρος μήνα</div><div class="val mono" id="mTziros">0,00 €</div></div>
+      <div class="stat eksoda"><div class="lbl">📉 Έξοδα μήνα</div><div class="val mono" id="mEksoda">0,00 €</div></div>
+      <div class="stat wide" id="mProfitCard"><div class="lbl">⚖️ Καθαρό αποτέλεσμα μήνα</div><div class="val mono" id="mProfit">0,00 €</div><div class="sub" id="mProfitSub">τζίρος − έξοδα</div></div>
+    </div>
+
+    <div class="sec-h"><h2>Έξοδα ανά κατηγορία</h2></div>
+    <div class="report-card" id="catReport"></div>
+
+    <div class="sec-h"><h2>Ανάλυση ανά ημέρα</h2></div>
+    <div class="report-card" id="dailyReport"></div>
+  </div>
+
+  <!-- ============ SETTINGS VIEW ============ -->
+  <div id="view-settings" class="view">
+    <div class="sec-h" style="margin-top:16px"><h2>Ρυθμίσεις & Δεδομένα</h2></div>
+
+    <div class="setrow">
+      <h4>🏪 Όνομα καταστήματος</h4>
+      <input id="setStoreName" type="text" placeholder="π.χ. Ταβέρνα Ο Γιώργος"
+        style="width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px;font-family:Manrope;font-weight:600;font-size:14px;color:var(--ink)">
+      <div class="acts" style="margin-top:10px"><button class="sbtn" onclick="saveStoreName()">Αποθήκευση</button></div>
+    </div>
+
+    <div class="setrow">
+      <h4>💶 Αρχικό ταμείο (ρευστό εκκίνησης)</h4>
+      <p>Πόσα μετρητά είχες στο ταμείο όταν ξεκίνησες να χρησιμοποιείς την εφαρμογή.</p>
+      <input id="setOpening" type="number" inputmode="decimal" step="0.01" placeholder="0.00"
+        style="width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px;font-family:'Spline Sans Mono';font-weight:700;font-size:16px;color:var(--ink)">
+      <div class="acts" style="margin-top:10px"><button class="sbtn" onclick="saveOpening()">Αποθήκευση</button></div>
+    </div>
+
+    <div class="setrow">
+      <h4>💾 Αντίγραφο ασφαλείας (Backup)</h4>
+      <p>Κατέβασε όλα τα δεδομένα σε αρχείο. Φύλαξέ το τακτικά — αν αλλάξεις κινητό ή σβήσεις την εφαρμογή, το χρειάζεσαι.</p>
+      <div class="acts">
+        <button class="sbtn" onclick="exportJSON()">⬇️ Εξαγωγή (.json)</button>
+        <button class="sbtn" onclick="exportCSV()">📊 Εξαγωγή Excel (.csv)</button>
+        <button class="sbtn" onclick="document.getElementById('importFile').click()">⬆️ Εισαγωγή backup</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+
+    <div class="setrow">
+      <h4>🗑️ Διαγραφή όλων</h4>
+      <p>Σβήνει όριστικά όλες τις κινήσεις. Δεν αναιρείται.</p>
+      <div class="acts"><button class="sbtn warn" onclick="wipeAll()">Διαγραφή όλων των δεδομένων</button></div>
+    </div>
+
+    <div class="foot">
+      Ταμείο Εστίασης · τα δεδομένα μένουν <b>μόνο στη συσκευή σου</b><br>
+      Πρόσθεσε την εφαρμογή στην αρχική οθόνη για εμπειρία app
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button id="nav-day" class="active" onclick="go('day')"><span class="ni">📅</span>Ημέρα</button>
+    <button id="nav-month" onclick="go('month')"><span class="ni">📊</span>Μήνας</button>
+    <button id="nav-settings" onclick="go('settings')"><span class="ni">⚙️</span>Ρυθμίσεις</button>
+  </div>
+</nav>
+
+<!-- Entry sheet -->
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h3 id="sheetTitle">Νέα κίνηση</h3>
+  <div class="seg" style="margin-bottom:16px">
+    <button class="chip" id="typeIn" onclick="setType('income')">＋ Έσοδο</button>
+    <button class="chip" id="typeOut" onclick="setType('expense')">－ Έξοδο</button>
+  </div>
+  <div class="field amount-in">
+    <label>Ποσό (€)</label>
+    <input id="fAmount" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
+  </div>
+  <div class="field">
+    <label>Κατηγορία</label>
+    <div class="chips" id="catChips"></div>
+  </div>
+  <div class="field">
+    <label>Τρόπος πληρωμής</label>
+    <div class="seg" style="grid-template-columns:1fr 1fr 1fr">
+      <button class="chip on" data-pm="cash" onclick="setPM('cash')">💵 Μετρητά</button>
+      <button class="chip" data-pm="card" onclick="setPM('card')">💳 Κάρτα</button>
+      <button class="chip" data-pm="other" onclick="setPM('other')">🏦 Άλλο</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>Σημείωση (προαιρετικό)</label>
+    <input id="fNote" type="text" placeholder="π.χ. προμηθευτής κρεάτων">
+  </div>
+  <button class="btn-primary" id="saveEntryBtn" onclick="saveEntry()">Αποθήκευση</button>
+  <button class="btn-ghost" id="deleteEntryBtn" onclick="deleteCurrent()" style="display:none">Διαγραφή κίνησης</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ Data layer ============ */
+const KEY='tameio_v1';
+const DEFAULTS={entries:[],settings:{storeName:'Κατάστημα Εστίασης',opening:0}};
+let DB=load();
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);return{entries:d.entries||[],settings:{...DEFAULTS.settings,...(d.settings||{})}}}}catch(e){}return JSON.parse(JSON.stringify(DEFAULTS));}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+
+const CATS={
+  income:['Πωλήσεις','Delivery','Catering','Λοιπά έσοδα'],
+  expense:['Προμηθευτές','Μισθοί','Ενοίκιο','Ρεύμα/ΔΕΗ','Νερό','Φυσικό αέριο','Τηλέφωνο/Internet','Αναλώσιμα','Marketing','Συντήρηση','Φόροι/ΦΠΑ','Λοιπά έξοδα']
+};
+const CAT_ICON={'Πωλήσεις':'🧾','Delivery':'🛵','Catering':'🎉','Λοιπά έσοδα':'➕','Προμηθευτές':'📦','Μισθοί':'👥','Ενοίκιο':'🏠','Ρεύμα/ΔΕΗ':'💡','Νερό':'🚿','Φυσικό αέριο':'🔥','Τηλέφωνο/Internet':'📶','Αναλώσιμα':'🧻','Marketing':'📣','Συντήρηση':'🔧','Φόροι/ΦΠΑ':'🏛️','Λοιπά έξοδα':'➖'};
+const PM_LABEL={cash:'Μετρητά',card:'Κάρτα',other:'Άλλο'};
+
+/* ============ Helpers ============ */
+const WD=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+const MO=['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'];
+const MO_S=['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιουν','Ιουλ','Αύγ','Σεπ','Οκτ','Νοε','Δεκ'];
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function money(n){return (n||0).toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);}
+
+let curDate=new Date();
+let curMonth=new Date();
+let editing=null, draftType='income', draftPM='cash', draftCat=null;
+
+/* ============ Navigation ============ */
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+v); if(nb)nb.classList.add('active');
+  if(v==='month')renderMonth();
+  if(v==='settings')fillSettings();
+  window.scrollTo(0,0);
+}
+function shiftDate(n){curDate.setDate(curDate.getDate()+n);renderDay();}
+function goToday(){curDate=new Date();renderDay();}
+function openDatePicker(){
+  const inp=document.createElement('input');inp.type='date';inp.value=ymd(curDate);
+  inp.style.position='fixed';inp.style.opacity=0;document.body.appendChild(inp);
+  inp.addEventListener('change',()=>{if(inp.value){const[y,m,d]=inp.value.split('-');curDate=new Date(+y,+m-1,+d);renderDay();}document.body.removeChild(inp);});
+  inp.focus();inp.click();
+}
+function shiftMonth(n){curMonth.setMonth(curMonth.getMonth()+n);renderMonth();}
+
+/* ============ Day view ============ */
+function entriesOn(dateStr){return DB.entries.filter(e=>e.date===dateStr).sort((a,b)=>b.createdAt-a.createdAt);}
+function cashUpTo(dateStr){
+  let c=DB.settings.opening||0;
+  for(const e of DB.entries){
+    if(e.date<=dateStr && e.pm==='cash'){c+=e.type==='income'?e.amount:-e.amount;}
+  }
+  return c;
+}
+function renderDay(){
+  const ds=ymd(curDate);
+  document.getElementById('dateMain').textContent=curDate.getDate()+' '+MO[curDate.getMonth()];
+  document.getElementById('dateWeekday').textContent=WD[curDate.getDay()]+', '+curDate.getFullYear();
+  document.getElementById('todayPill').style.display = ds===ymd(new Date())?'none':'block';
+
+  const items=entriesOn(ds);
+  let inc=0,exp=0;
+  items.forEach(e=>{if(e.type==='income')inc+=e.amount;else exp+=e.amount;});
+  document.getElementById('dTziros').textContent=money(inc);
+  document.getElementById('dEksoda').textContent=money(exp);
+  const profit=inc-exp;
+  document.getElementById('dProfitSub').textContent='κέρδος ημέρας: '+(profit>=0?'+':'')+money(profit);
+  document.getElementById('dCash').textContent=money(cashUpTo(ds));
+  document.getElementById('dCashSub').textContent= ds===ymd(new Date())?'μετρητά διαθέσιμα τώρα':'μετρητά διαθέσιμα έως '+curDate.getDate()+'/'+(curDate.getMonth()+1);
+  document.getElementById('dayCount').textContent=items.length;
+
+  const list=document.getElementById('dayList');
+  if(!items.length){list.innerHTML='<div class="empty"><div class="big">🧾</div><p>Καμία κίνηση γι\'αυτή την ημέρα.<br>Πάτησε ＋ Έσοδο ή － Έξοδο.</p></div>';return;}
+  list.innerHTML=items.map(e=>`
+    <div class="entry ${e.type==='income'?'in':'out'}" onclick="editEntry('${e.id}')">
+      <div class="dot">${CAT_ICON[e.cat]||(e.type==='income'?'➕':'➖')}</div>
+      <div class="mid">
+        <div class="cat">${e.cat}</div>
+        <div class="meta"><span class="pm">${PM_LABEL[e.pm]}</span>${e.note?'<span>'+escapeHtml(e.note)+'</span>':''}</div>
+      </div>
+      <div class="amt">${e.type==='income'?'+':'−'}${money(e.amount)}</div>
+    </div>`).join('');
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ============ Month view ============ */
+function renderMonth(){
+  const y=curMonth.getFullYear(),m=curMonth.getMonth();
+  document.getElementById('monthMain').textContent=MO[m]+' '+y;
+  const pref=y+'-'+String(m+1).padStart(2,'0');
+  const items=DB.entries.filter(e=>e.date.startsWith(pref));
+  let inc=0,exp=0;const byCat={};const byDay={};
+  items.forEach(e=>{
+    if(e.type==='income')inc+=e.amount;else{exp+=e.amount;byCat[e.cat]=(byCat[e.cat]||0)+e.amount;}
+    if(!byDay[e.date])byDay[e.date]={inc:0,exp:0};
+    if(e.type==='income')byDay[e.date].inc+=e.amount;else byDay[e.date].exp+=e.amount;
+  });
+  document.getElementById('mTziros').textContent=money(inc);
+  document.getElementById('mEksoda').textContent=money(exp);
+  const prof=inc-exp;
+  document.getElementById('mProfit').textContent=(prof>=0?'+':'')+money(prof);
+  document.getElementById('mProfit').style.color=prof>=0?'var(--income)':'var(--expense)';
+
+  // categories
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const maxC=cats.length?cats[0][1]:1;
+  const cr=document.getElementById('catReport');
+  cr.innerHTML=cats.length?cats.map(([c,v])=>`
+    <div class="catblock">
+      <div class="h"><span>${CAT_ICON[c]||'•'} ${c}</span><span class="vv">${money(v)}</span></div>
+      <div class="bar"><i style="width:${Math.max(6,v/maxC*100)}%;background:var(--expense)"></i></div>
+    </div>`).join('') : '<div class="empty" style="border:none"><p>Κανένα έξοδο αυτόν τον μήνα.</p></div>';
+
+  // daily
+  const days=Object.entries(byDay).sort((a,b)=>b[0].localeCompare(a[0]));
+  const dr=document.getElementById('dailyReport');
+  dr.innerHTML=days.length?days.map(([d,o])=>{
+    const dt=new Date(d+'T00:00');const net=o.inc-o.exp;
+    return `<div class="rrow" onclick="jumpTo('${d}')" style="cursor:pointer">
+      <div class="nm"><div class="ic">${dt.getDate()}</div><div><div>${WD[dt.getDay()].slice(0,3)} ${dt.getDate()}/${dt.getMonth()+1}</div><div style="font-size:11px;color:var(--ink-soft);font-weight:600">τζίρος ${money(o.inc)}</div></div></div>
+      <div class="v" style="color:${net>=0?'var(--income)':'var(--expense)'}">${net>=0?'+':''}${money(net)}</div>
+    </div>`;
+  }).join('') : '<div class="empty" style="border:none"><p>Καμία κίνηση αυτόν τον μήνα.</p></div>';
+}
+function jumpTo(d){const[y,m,dd]=d.split('-');curDate=new Date(+y,+m-1,+dd);go('day');renderDay();}
+
+/* ============ Entry sheet ============ */
+function openEntry(type){editing=null;draftType=type;draftPM='cash';draftCat=CATS[type][0];
+  document.getElementById('sheetTitle').textContent='Νέα κίνηση';
+  document.getElementById('fAmount').value='';document.getElementById('fNote').value='';
+  document.getElementById('deleteEntryBtn').style.display='none';
+  syncType();syncPM();renderCats();openSheet();setTimeout(()=>document.getElementById('fAmount').focus(),300);
+}
+function editEntry(id){const e=DB.entries.find(x=>x.id===id);if(!e)return;
+  editing=id;draftType=e.type;draftPM=e.pm;draftCat=e.cat;
+  document.getElementById('sheetTitle').textContent='Επεξεργασία κίνησης';
+  document.getElementById('fAmount').value=e.amount;document.getElementById('fNote').value=e.note||'';
+  document.getElementById('deleteEntryBtn').style.display='block';
+  syncType();syncPM();renderCats();openSheet();
+}
+function setType(t){draftType=t;if(!CATS[t].includes(draftCat))draftCat=CATS[t][0];syncType();renderCats();}
+function syncType(){
+  document.getElementById('typeIn').className='chip'+(draftType==='income'?' on pos':'');
+  document.getElementById('typeOut').className='chip'+(draftType==='expense'?' on neg':'');
+}
+function setPM(p){draftPM=p;syncPM();}
+function syncPM(){document.querySelectorAll('[data-pm]').forEach(b=>b.classList.toggle('on',b.dataset.pm===draftPM));}
+function renderCats(){
+  document.getElementById('catChips').innerHTML=CATS[draftType].map(c=>
+    `<button class="chip${c===draftCat?' on':''}" onclick="pickCat('${c}')">${CAT_ICON[c]||''} ${c}</button>`).join('');
+}
+function pickCat(c){draftCat=c;renderCats();}
+function saveEntry(){
+  const amt=parseFloat(document.getElementById('fAmount').value);
+  if(!amt||amt<=0){toast('Βάλε έγκυρο ποσό');return;}
+  const note=document.getElementById('fNote').value.trim();
+  if(editing){const e=DB.entries.find(x=>x.id===editing);Object.assign(e,{type:draftType,cat:draftCat,pm:draftPM,amount:amt,note});}
+  else{DB.entries.push({id:uid(),date:ymd(curDate),type:draftType,cat:draftCat,pm:draftPM,amount:amt,note,createdAt:Date.now()});}
+  save();closeSheet();renderDay();toast(editing?'Αποθηκεύτηκε':'Καταχωρήθηκε ✓');
+}
+function deleteCurrent(){if(!editing)return;DB.entries=DB.entries.filter(e=>e.id!==editing);save();closeSheet();renderDay();toast('Διαγράφηκε');}
+function openSheet(){document.getElementById('sheetBg').classList.add('show');document.getElementById('sheet').classList.add('show');}
+function closeSheet(){document.getElementById('sheetBg').classList.remove('show');document.getElementById('sheet').classList.remove('show');}
+
+/* ============ Settings ============ */
+function fillSettings(){document.getElementById('setStoreName').value=DB.settings.storeName;document.getElementById('setOpening').value=DB.settings.opening||0;}
+function saveStoreName(){const v=document.getElementById('setStoreName').value.trim()||'Κατάστημα Εστίασης';DB.settings.storeName=v;save();document.getElementById('storeName').textContent=v;toast('Αποθηκεύτηκε');}
+function saveOpening(){DB.settings.opening=parseFloat(document.getElementById('setOpening').value)||0;save();toast('Αποθηκεύτηκε');renderDay();}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  dl(blob,'tameio-backup-'+ymd(new Date())+'.json');toast('Backup κατέβηκε');
+}
+function exportCSV(){
+  const head=['Ημερομηνία','Τύπος','Κατηγορία','Τρόπος','Ποσό','Σημείωση'];
+  const rows=DB.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>
+    [e.date,e.type==='income'?'Έσοδο':'Έξοδο',e.cat,PM_LABEL[e.pm],String(e.amount).replace('.',','),'"'+(e.note||'').replace(/"/g,'""')+'"'].join(';'));
+  const csv='\uFEFF'+[head.join(';'),...rows].join('\n');
+  dl(new Blob([csv],{type:'text/csv'}),'tameio-'+ymd(new Date())+'.csv');toast('CSV κατέβηκε');
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.entries)throw 0;
+    if(confirm('Να αντικατασταθούν τα τρέχοντα δεδομένα με το backup;')){DB={entries:d.entries,settings:{...DEFAULTS.settings,...(d.settings||{})}};save();fillSettings();document.getElementById('storeName').textContent=DB.settings.storeName;renderDay();toast('Επαναφορά επιτυχής ✓');}
+  }catch(e){toast('Μη έγκυρο αρχείο');}ev.target.value='';};r.readAsText(f);}
+function wipeAll(){if(confirm('Σίγουρα; Θα διαγραφούν ΟΛΕΣ οι κινήσεις οριστικά.')){if(confirm('Τελευταία επιβεβαίωση — διαγραφή όλων;')){DB=JSON.parse(JSON.stringify(DEFAULTS));save();fillSettings();document.getElementById('storeName').textContent=DB.settings.storeName;renderDay();go('day');toast('Όλα διαγράφηκαν');}}}
+
+/* ============ Init ============ */
+document.getElementById('storeName').textContent=DB.settings.storeName;
+renderDay();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
